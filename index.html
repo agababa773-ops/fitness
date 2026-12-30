@@ -1,0 +1,70 @@
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>קליסטניקס</title>
+<style>
+body{font-family:-apple-system,sans-serif;background:#111;color:#eee;padding:16px;max-width:480px;margin:auto}
+.card{background:#222;border-radius:12px;padding:14px;margin:12px 0}
+button{background:#2ecc71;border:0;border-radius:10px;padding:12px;font-size:17px;width:100%;margin-top:8px}
+button.alt{background:#444;color:#eee}input{width:100%;padding:10px;margin:4px 0;font-size:16px;box-sizing:border-box}
+a{color:#6cf}.bar{background:#444;border-radius:8px;height:10px}.bar div{background:#2ecc71;height:10px;border-radius:8px}
+.big{font-size:64px;text-align:center;margin:8px 0}li.on{color:#2ecc71;font-weight:bold}li.ok{color:#888;text-decoration:line-through}
+</style></head><body>
+<h1>💪 קליסטניקס</h1>
+<div id="app"></div>
+<div class="card"><h2>מחשבון ירידה במשקל</h2>
+<input id="kg" type="number" placeholder="כמה קילו להוריד">
+<input id="days" type="number" placeholder="בכמה ימים">
+<button class="alt" onclick="calc()">חשב</button><p id="res"></p></div>
+<div class="card"><button class="alt" onclick="remind()">הפעל תזכורות (ראשון, שלישי, חמישי)</button></div>
+<script>
+// כל תרגיל: [שם, שניות]
+const W=[
+{t:"דחיפה: שכיבות סמיכה מתקדמות",q:"archer push up diamond push up calisthenics workout",ex:[["חימום קפיצות",60],["שכיבות יהלום",90],["שכיבות ארצ'ר",90],["פייק פוש אפ",90],["מתיחות",60]]},
+{t:"רגליים: סקוואט על רגל אחת",q:"pistol squat progression calisthenics workout",ex:[["חימום",60],["סקוואט בולגרי",90],["פיסטול סקוואט בעזרה",90],["קפיצות סקוואט",90],["מתיחות",60]]},
+{t:"בטן: ל-סיט והרמות רגליים",q:"l-sit leg raises calisthenics at home",ex:[["חימום",60],["הרמות ברכיים",90],["ל-סיט על הרצפה",90],["פלאנק",90],["מתיחות",60]]},
+{t:"עמידת ידיים בקיר",q:"handstand wall pike push up calisthenics",ex:[["חימום כתפיים",60],["עמידת ידיים בקיר",90],["פייק פוש אפ גבוה",90],["פלאנק",90],["מתיחות",60]]},
+{t:"שכיבות על יד אחת בהדרגה",q:"one arm push up progression calisthenics",ex:[["חימום",60],["שכיבות סמיכה צרות",90],["שכיבות בהטיה",90],["יד אחת על הברך",90],["מתיחות",60]]}
+];
+let n=+localStorage.getItem('n')||0,e=0,left=0,iv=null;
+function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function draw(){
+ const w=W[n%W.length],x=w.ex[e];
+ const url='https://www.youtube.com/results?search_query='+encodeURIComponent(w.q);
+ document.getElementById('app').innerHTML=
+ `<div class="card"><h2>אימון ${n+1}: ${w.t}</h2>
+ <a href="${url}" target="_blank">לסרטונים ביוטיוב</a>
+ <ul>${w.ex.map((a,i)=>`<li class="${i<e?'ok':i==e?'on':''}">${a[0]} (${a[1]} שניות)</li>`).join('')}</ul>
+ <div class="big" id="t">${fmt(left||x[1])}</div>
+ <button class="alt" onclick="start()">התחל טיימר</button>
+ <button onclick="next()">סיימתי תרגיל ✅</button>
+ <div class="bar"><div style="width:${Math.min(100,(n%W.length)/W.length*100)}%"></div></div>
+ <p>הושלמו ${n} אימונים</p></div>`;
+}
+function start(){
+ clearInterval(iv);left=W[n%W.length].ex[e][1];
+ iv=setInterval(()=>{left--;document.getElementById('t').textContent=fmt(left);
+  if(left<=0){clearInterval(iv);navigator.vibrate&&navigator.vibrate(500);next()}},1000);
+}
+function next(){
+ clearInterval(iv);left=0;e++;
+ if(e>=W[n%W.length].ex.length){n++;e=0;localStorage.setItem('n',n);alert('אימון הושלם! 🎉')}
+ draw();
+}
+function calc(){
+ const kg=+document.getElementById('kg').value,d=+document.getElementById('days').value;
+ if(!kg||!d)return;
+ const perDay=Math.round(kg*7700/d);
+ document.getElementById('res').textContent=`צריך גירעון של בערך ${perDay} קלוריות ליום. אימון של רבע שעה שורף כ-100 עד 150, השאר מתזונה.`;
+}
+function remind(){
+ Notification.requestPermission().then(p=>{
+  if(p!=='granted')return alert('לא אושרו התראות');
+  setInterval(()=>{const t=new Date();
+   if([0,2,4].includes(t.getDay())&&t.getHours()==18&&t.getMinutes()==0)
+    new Notification('היום היום שלך להתאמן 💪');
+  },60000);
+ });
+}
+draw();
+</script></body></
