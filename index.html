@@ -1,70 +1,86 @@
-<html lang="he" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="apple-mobile-web-app-capable" content="yes">
+
+<!DOCTYPE html>
+<html lang='he' dir='rtl'><head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>
+<meta name='apple-mobile-web-app-capable' content='yes'>
 <title>קליסטניקס</title>
 <style>
-body{font-family:-apple-system,sans-serif;background:#111;color:#eee;padding:16px;max-width:480px;margin:auto}
-.card{background:#222;border-radius:12px;padding:14px;margin:12px 0}
-button{background:#2ecc71;border:0;border-radius:10px;padding:12px;font-size:17px;width:100%;margin-top:8px}
-button.alt{background:#444;color:#eee}input{width:100%;padding:10px;margin:4px 0;font-size:16px;box-sizing:border-box}
-a{color:#6cf}.bar{background:#444;border-radius:8px;height:10px}.bar div{background:#2ecc71;height:10px;border-radius:8px}
-.big{font-size:64px;text-align:center;margin:8px 0}li.on{color:#2ecc71;font-weight:bold}li.ok{color:#888;text-decoration:line-through}
+*{box-sizing:border-box}body{font-family:-apple-system,sans-serif;background:linear-gradient(160deg,#0f172a,#020617);min-height:100vh;color:#f1f5f9;margin:auto;max-width:480px;padding:calc(env(safe-area-inset-top) + 16px) 16px 90px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:20px;padding:16px;margin:12px 0}
+h1{margin:0;font-size:28px}h2{margin:0 0 10px;font-size:20px}
+button,select,input{font:inherit;border:0;border-radius:14px;padding:12px;width:100%;margin-top:8px}
+button{background:linear-gradient(90deg,#22c55e,#14b8a6);color:#022c22;font-weight:700}
+button.alt{background:#334155;color:#f1f5f9}input,select{background:#0f172a;color:#f1f5f9;border:1px solid #475569}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px}a{color:#5eead4}
+.big{font-size:80px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+.muted{color:#94a3b8}.row{display:flex;gap:8px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:8px 12px calc(env(safe-area-inset-bottom) + 8px);background:#020617}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal div{padding:8px 0;border-radius:10px;background:#0f172a;min-height:48px}.cal .has{background:#14b8a6;color:#022c22;font-weight:700}
 </style></head><body>
-<h1>💪 קליסטניקס</h1>
-<div id="app"></div>
-<div class="card"><h2>מחשבון ירידה במשקל</h2>
-<input id="kg" type="number" placeholder="כמה קילו להוריד">
-<input id="days" type="number" placeholder="בכמה ימים">
-<button class="alt" onclick="calc()">חשב</button><p id="res"></p></div>
-<div class="card"><button class="alt" onclick="remind()">הפעל תזכורות (ראשון, שלישי, חמישי)</button></div>
+<h1>💪 קליסטניקס</h1><div id='app'></div>
+<nav><button class='alt' onclick='home()'>אימון</button><button class='alt' onclick='calendar()'>יומן</button><button class='alt' onclick='calcPage()'>משקל</button></nav>
 <script>
-// כל תרגיל: [שם, שניות]
+const V={חימום:'MwZzsdUwIsg',יהלום:'44j1WnLTT54',ארצ:'MxVbNel13Ek',פייק:'pHR5yG6xBps',בולגרי:'m3i7PRnooJ8',פיסטול:'T74bU2vNWG4',קפיצות:'5qqAUsHmAMU',הרמות:'RRxM0jc7ZQA',לסיט:'Qcde45O8lzo',פלאנק:'rzHRA7S96_E',מתיחות:'W7_ar6bUWIU'};
 const W=[
-{t:"דחיפה: שכיבות סמיכה מתקדמות",q:"archer push up diamond push up calisthenics workout",ex:[["חימום קפיצות",60],["שכיבות יהלום",90],["שכיבות ארצ'ר",90],["פייק פוש אפ",90],["מתיחות",60]]},
-{t:"רגליים: סקוואט על רגל אחת",q:"pistol squat progression calisthenics workout",ex:[["חימום",60],["סקוואט בולגרי",90],["פיסטול סקוואט בעזרה",90],["קפיצות סקוואט",90],["מתיחות",60]]},
-{t:"בטן: ל-סיט והרמות רגליים",q:"l-sit leg raises calisthenics at home",ex:[["חימום",60],["הרמות ברכיים",90],["ל-סיט על הרצפה",90],["פלאנק",90],["מתיחות",60]]},
-{t:"עמידת ידיים בקיר",q:"handstand wall pike push up calisthenics",ex:[["חימום כתפיים",60],["עמידת ידיים בקיר",90],["פייק פוש אפ גבוה",90],["פלאנק",90],["מתיחות",60]]},
-{t:"שכיבות על יד אחת בהדרגה",q:"one arm push up progression calisthenics",ex:[["חימום",60],["שכיבות סמיכה צרות",90],["שכיבות בהטיה",90],["יד אחת על הברך",90],["מתיחות",60]]}
-];
-let n=+localStorage.getItem('n')||0,e=0,left=0,iv=null;
-function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-function draw(){
- const w=W[n%W.length],x=w.ex[e];
- const url='https://www.youtube.com/results?search_query='+encodeURIComponent(w.q);
- document.getElementById('app').innerHTML=
- `<div class="card"><h2>אימון ${n+1}: ${w.t}</h2>
- <a href="${url}" target="_blank">לסרטונים ביוטיוב</a>
- <ul>${w.ex.map((a,i)=>`<li class="${i<e?'ok':i==e?'on':''}">${a[0]} (${a[1]} שניות)</li>`).join('')}</ul>
- <div class="big" id="t">${fmt(left||x[1])}</div>
- <button class="alt" onclick="start()">התחל טיימר</button>
- <button onclick="next()">סיימתי תרגיל ✅</button>
- <div class="bar"><div style="width:${Math.min(100,(n%W.length)/W.length*100)}%"></div></div>
- <p>הושלמו ${n} אימונים</p></div>`;
-}
-function start(){
- clearInterval(iv);left=W[n%W.length].ex[e][1];
- iv=setInterval(()=>{left--;document.getElementById('t').textContent=fmt(left);
-  if(left<=0){clearInterval(iv);navigator.vibrate&&navigator.vibrate(500);next()}},1000);
-}
-function next(){
- clearInterval(iv);left=0;e++;
- if(e>=W[n%W.length].ex.length){n++;e=0;localStorage.setItem('n',n);alert('אימון הושלם! 🎉')}
- draw();
-}
-function calc(){
- const kg=+document.getElementById('kg').value,d=+document.getElementById('days').value;
- if(!kg||!d)return;
- const perDay=Math.round(kg*7700/d);
- document.getElementById('res').textContent=`צריך גירעון של בערך ${perDay} קלוריות ליום. אימון של רבע שעה שורף כ-100 עד 150, השאר מתזונה.`;
-}
-function remind(){
- Notification.requestPermission().then(p=>{
-  if(p!=='granted')return alert('לא אושרו התראות');
-  setInterval(()=>{const t=new Date();
-   if([0,2,4].includes(t.getDay())&&t.getHours()==18&&t.getMinutes()==0)
-    new Notification('היום היום שלך להתאמן 💪');
-  },60000);
- });
-}
-draw();
-</script></body></
+['דחיפה',[['שכיבות יהלום','יהלום'],['שכיבות ארצ׳ר','ארצ'],['פייק פוש אפ','פייק']]],
+['רגליים',[['סקוואט בולגרי','בולגרי'],['פיסטול סקוואט','פיסטול'],['קפיצות סקוואט','קפיצות']]],
+['בטן',[['הרמות רגליים','הרמות'],['ל-סיט','לסיט'],['פלאנק','פלאנק']]]];
+const $=id=>document.getElementById(id);
+const load=(k,d)=>JSON.parse(localStorage.getItem(k))??d;
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let n=load('n',0),log=load('log',{}),num,steps,i,left,end,iv,month=new Date();
+if(!Object.keys(log).length){n=0;save('n',0)}
+// 2:00 + 3 exercises x 4 x (45+15) + 1:00 = 15:00
+function build(k){const w=W[k%3];const s=[['חימום',120,'חימום']];
+ w[1].forEach(([name,v])=>{for(let r=1;r<=4;r++){s.push([name+' · סט '+r+'/4',45,v]);s.push(['מנוחה',15,v])}});
+ s.push(['מתיחות',60,'מתיחות']);return s}
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function stop(){clearInterval(iv);iv=null}
+function home(k){stop();num=k??n;steps=build(num);i=0;left=steps[0][1];show()}
+function show(){const [name,,v]=steps[i];const total=steps.slice(i+1).reduce((a,s)=>a+s[1],left);
+ $('app').innerHTML=`<div class='card'><h2>אימון ${num+1}: ${W[num%3][0]}</h2>
+ <iframe src='https://www.youtube-nocookie.com/embed/${V[v]}?playsinline=1' allow='encrypted-media; picture-in-picture' referrerpolicy='strict-origin-when-cross-origin' allowfullscreen></iframe>
+ <a href='https://www.youtube.com/watch?v=${V[v]}' target='_blank'>פתח ביוטיוב</a>
+ <h2>${name}</h2><div class='big' id='t'>${fmt(left)}</div>
+ <p class='muted'>נשאר לאימון: <span id='all'>${fmt(total)}</span></p>
+ <button onclick='toggle()' id='go'>${iv?'השהה':'התחל'}</button>
+ <button class='alt' onclick='next()'>לשלב הבא ⏭</button></div>`}
+function toggle(){if(iv){stop();$('go').textContent='התחל';return}
+ end=Date.now()+left*1000;iv=setInterval(tick,250);$('go').textContent='השהה'}
+function tick(){const s=Math.max(0,Math.ceil((end-Date.now())/1000));if(s===left)return;
+ $('all').textContent=fmt(steps.slice(i+1).reduce((a,x)=>a+x[1],s));left=s;$('t').textContent=fmt(s);if(!s)next()}
+function next(){const running=iv,old=steps[i][2];i++;
+ if(i>=steps.length)return finish();
+ left=steps[i][1];end=Date.now()+left*1000;
+ if(steps[i][2]===old){$('t').textContent=fmt(left);document.querySelectorAll('.card h2')[1].textContent=steps[i][0]}else show();
+ if(running&&!iv)toggle()}
+function key(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function finish(){stop();const k=key(new Date());(log[k]=log[k]||[]).push(num+1);save('log',log);
+ if(num===n){n++;save('n',n)}alert('כל הכבוד! האימון הושלם 🎉');home()}
+function calendar(){stop();const y=month.getFullYear(),m=month.getMonth();let c=['א','ב','ג','ד','ה','ו','ש'].map(d=>`<b>${d}</b>`).join('');
+ c+='<span></span>'.repeat(new Date(y,m,1).getDay());
+ for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const k=key(new Date(y,m,d)),l=log[k];
+ c+=l?`<div class='has' onclick="day('${k}')">${d}<br><small>#${l.join(',')}</small></div>`:`<div>${d}</div>`}
+ $('app').innerHTML=`<div class='card'><h2>${m+1}/${y}</h2><div class='cal'>${c}</div>
+ <div class='row'><button class='alt' onclick='move(-1)'>חודש קודם</button><button class='alt' onclick='move(1)'>חודש הבא</button></div><div id='day'></div><p class='muted'>סה״כ אימונים: ${n}</p></div>`}
+function move(x){month=new Date(month.getFullYear(),month.getMonth()+x,1);calendar()}
+function day(k){$('day').innerHTML=log[k].map(a=>`<button onclick='home(${a-1})'>חזור לאימון ${a}: ${W[(a-1)%3][0]}</button>`).join('')}
+function field(id,label){return `<input id='${id}' type='number' inputmode='decimal' placeholder='${label}'>`}
+function calcPage(){stop();$('app').innerHTML=`<div class='card'><h2>מחשבון ירידה במשקל</h2>
+ <select id='sex'><option value='m'>גבר</option><option value='f'>אישה</option></select>
+ ${field('age','גיל')}${field('w','משקל (ק״ג)')}${field('h','גובה (ס״מ)')}${field('kg','כמה קילו להוריד')}${field('mo','בכמה חודשים')}
+ <select id='act'><option value='1.2'>יום בישיבה</option><option value='1.375'>קצת בתנועה</option><option value='1.55'>עבודה פיזית</option></select>
+ <button onclick='calc()'>בנה לי תוכנית</button><div id='res'></div></div>`}
+function calc(){const v=id=>+$(id).value,age=v('age'),w=v('w'),h=v('h'),kg=v('kg'),mo=v('mo'),m=$('sex').value==='m';
+ if(!age||!w||!h||!kg||!mo){$('res').textContent='צריך למלא הכול';return}
+ if(age<18){$('res').textContent='מתחת לגיל 18 כדאי לבנות תוכנית ירידה במשקל רק עם רופא או דיאטנית.';return}
+ if((w-kg)/(h/100)**2<18.5){$('res').textContent='היעד נמוך מדי לגובה שלך. בחר יעד קטן יותר.';return}
+ const bmr=10*w+6.25*h-5*age+(m?5:-161),tdee=bmr*v('act'),need=kg*7700/(mo*30.4),min=Math.max(bmr,m?1500:1200);
+ const rows=[[3,15],[3,30],[4,30],[4,45]].map(([t,d])=>{const burn=t*d*(5*3.5*w/200)/7,food=Math.round(tdee+burn-need);
+ return `<p><b>${t} אימונים בשבוע × ${d} דק׳:</b> ${food<min?'לא מומלץ, מעט מדי אוכל':'לאכול כ-'+food+' קלוריות ביום'}</p>`}).join('');
+ const slow=Math.ceil(kg/(w*0.0075*4.35));
+ $('res').innerHTML=(mo<slow?`<p>⚠️ הקצב מהיר מדי. עדיף לפחות ${slow} חודשים.</p>`:'')+rows+
+ `<p><b>מה לשנות באוכל:</b><br>• חלבון: כ-${Math.round(w*1.6)} גרם ביום<br>• חצי צלחת ירקות<br>• מים במקום שתייה מתוקה<br>• פחות מטוגן, מתוקים וחטיפים</p><p class='muted'>זו הערכה בלבד. שקול פעם בשבוע ותתאים. אם יש בעיה רפואית, תתייעץ עם רופא.</p>`}
+home();
+</script></body>
