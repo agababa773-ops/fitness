@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang='he' dir='rtl'><head><meta charset='utf-8'>
 <meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>
@@ -11,7 +10,7 @@ h1{margin:0;font-size:28px}h2{margin:0 0 10px;font-size:20px}
 button,select,input{font:inherit;border:0;border-radius:14px;padding:12px;width:100%;margin-top:8px}
 button{background:linear-gradient(90deg,#22c55e,#14b8a6);color:#022c22;font-weight:700}
 button.alt{background:#334155;color:#f1f5f9}input,select{background:#0f172a;color:#f1f5f9;border:1px solid #475569}
-iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px}a{color:#5eead4}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px}a{color:#5eead4}iframe[src*='embed/?'],a[href$='v=']{display:none}
 .big{font-size:80px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
 .muted{color:#94a3b8}.row{display:flex;gap:8px}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:8px 12px calc(env(safe-area-inset-bottom) + 8px);background:#020617}
@@ -21,7 +20,7 @@ nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:8px 12px
 <h1>💪 קליסטניקס</h1><div id='app'></div>
 <nav><button class='alt' onclick='home()'>אימון</button><button class='alt' onclick='calendar()'>יומן</button><button class='alt' onclick='calcPage()'>משקל</button></nav>
 <script>
-const V={חימום:'MwZzsdUwIsg',יהלום:'44j1WnLTT54',ארצ:'MxVbNel13Ek',פייק:'pHR5yG6xBps',בולגרי:'m3i7PRnooJ8',פיסטול:'T74bU2vNWG4',קפיצות:'5qqAUsHmAMU',הרמות:'RRxM0jc7ZQA',לסיט:'Qcde45O8lzo',פלאנק:'rzHRA7S96_E',מתיחות:'W7_ar6bUWIU'};
+const V={חימום:'wvdugigsM6I',יהלום:'_6AvEX9-k8E',ארצ:'L109Ad4zCR4',פייק:'pHR5yG6xBps',בולגרי:'-4LVK1crLSw',פיסטול:'88VxdkBpiFE',קפיצות:'lRKvpMSnYpo',הרמות:'EYe6dc_i4L0',לסיט:'r-LQKNxGJB0',פלאנק:'6ONgwzcQIvQ',מתיחות:''};
 const W=[
 ['דחיפה',[['שכיבות יהלום','יהלום'],['שכיבות ארצ׳ר','ארצ'],['פייק פוש אפ','פייק']]],
 ['רגליים',[['סקוואט בולגרי','בולגרי'],['פיסטול סקוואט','פיסטול'],['קפיצות סקוואט','קפיצות']]],
@@ -83,4 +82,4 @@ function calc(){const v=id=>+$(id).value,age=v('age'),w=v('w'),h=v('h'),kg=v('kg
  $('res').innerHTML=(mo<slow?`<p>⚠️ הקצב מהיר מדי. עדיף לפחות ${slow} חודשים.</p>`:'')+rows+
  `<p><b>מה לשנות באוכל:</b><br>• חלבון: כ-${Math.round(w*1.6)} גרם ביום<br>• חצי צלחת ירקות<br>• מים במקום שתייה מתוקה<br>• פחות מטוגן, מתוקים וחטיפים</p><p class='muted'>זו הערכה בלבד. שקול פעם בשבוע ותתאים. אם יש בעיה רפואית, תתייעץ עם רופא.</p>`}
 home();
-</script></body>
+</script></body></html>
